@@ -1,0 +1,784 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>تحدي الكلمات | 50 مرحلة</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #f4f6f9;
+            --surface-color: #ffffff;
+            --primary: #2563eb;
+            --primary-hover: #1d4ed8;
+            --primary-light: #eff6ff;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --border-color: #e2e8f0;
+            --success: #10b981;
+            --error: #ef4444;
+            --coin-color: #f59e0b;
+            --radius: 16px;
+            --shadow: 0 4px 20px rgba(15, 23, 42, 0.05);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Cairo', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 16px;
+        }
+
+        .app-container {
+            width: 100%;
+            max-width: 440px;
+            background: var(--surface-color);
+            border-radius: 24px;
+            box-shadow: var(--shadow);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            min-height: 90vh;
+            border: 1px solid var(--border-color);
+        }
+
+        /* Header */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px 20px;
+            border-bottom: 1px solid var(--border-color);
+            background: var(--surface-color);
+        }
+
+        .badge {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 14px;
+            border-radius: 50px;
+            font-weight: 700;
+            font-size: 0.9rem;
+        }
+
+        .level-badge {
+            background: var(--primary-light);
+            color: var(--primary);
+        }
+
+        .coins-badge {
+            background: #fef3c7;
+            color: #b45309;
+        }
+
+        .icon-btn {
+            background: var(--bg-color);
+            border: none;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-muted);
+            font-size: 1.1rem;
+            transition: all 0.2s;
+        }
+
+        .icon-btn:hover {
+            background: var(--border-color);
+            color: var(--text-main);
+        }
+
+        /* Main Game Area */
+        main {
+            flex: 1;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 20px;
+        }
+
+        /* Question Card */
+        .question-card {
+            background: var(--bg-color);
+            padding: 20px;
+            border-radius: var(--radius);
+            text-align: center;
+            border: 1px solid var(--border-color);
+        }
+
+        .category-tag {
+            display: inline-block;
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: var(--primary);
+            background: var(--primary-light);
+            padding: 3px 10px;
+            border-radius: 20px;
+            margin-bottom: 10px;
+        }
+
+        .question-text {
+            font-size: 1.15rem;
+            font-weight: 700;
+            line-height: 1.6;
+            color: var(--text-main);
+        }
+
+        /* Answer Slots */
+        .answer-container {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 8px;
+            margin: 10px 0;
+            min-height: 54px;
+        }
+
+        .letter-slot {
+            width: 44px;
+            height: 48px;
+            border: 2px solid var(--border-color);
+            border-radius: 12px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 1.3rem;
+            font-weight: 800;
+            color: var(--text-main);
+            background: var(--surface-color);
+            cursor: pointer;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .letter-slot.filled {
+            border-color: var(--primary);
+            background: var(--primary-light);
+            color: var(--primary);
+            transform: translateY(-2px);
+        }
+
+        .letter-slot.hinted {
+            border-color: var(--coin-color);
+            background: #fffbeb;
+            color: #b45309;
+            cursor: default;
+        }
+
+        .letter-slot.space-slot {
+            width: 16px;
+            border: none;
+            background: transparent;
+            pointer-events: none;
+        }
+
+        .answer-container.shake {
+            animation: shake 0.4s ease-in-out;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-8px); }
+            50% { transform: translateX(8px); }
+            75% { transform: translateX(-6px); }
+        }
+
+        /* Controls Bar */
+        .tools-bar {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+        }
+
+        .tool-btn {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 10px 16px;
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+            background: var(--surface-color);
+            color: var(--text-main);
+            font-size: 0.85rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .tool-btn:hover {
+            background: var(--bg-color);
+            border-color: var(--text-muted);
+        }
+
+        .tool-btn:active {
+            transform: scale(0.96);
+        }
+
+        .tool-cost {
+            color: #b45309;
+            background: #fef3c7;
+            padding: 2px 6px;
+            border-radius: 6px;
+            font-size: 0.75rem;
+        }
+
+        /* Letter Keyboard */
+        .letters-grid {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            gap: 8px;
+            padding-top: 10px;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .key-btn {
+            aspect-ratio: 1;
+            border: none;
+            border-radius: 12px;
+            background: var(--bg-color);
+            color: var(--text-main);
+            font-size: 1.25rem;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 3px 0 var(--border-color);
+            transition: all 0.15s;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .key-btn:active {
+            transform: translateY(3px);
+            box-shadow: none;
+        }
+
+        .key-btn.used {
+            opacity: 0.2;
+            pointer-events: none;
+            box-shadow: none;
+        }
+
+        /* Modal */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.5);
+            backdrop-filter: blur(4px);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            z-index: 100;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+            animation: fadeIn 0.25s ease;
+        }
+
+        .modal-box {
+            background: var(--surface-color);
+            width: 100%;
+            max-width: 340px;
+            border-radius: 24px;
+            padding: 28px 24px;
+            text-align: center;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+            animation: popIn 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes popIn { from { transform: scale(0.85); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
+        .modal-icon {
+            font-size: 3rem;
+            margin-bottom: 10px;
+        }
+
+        .modal-title {
+            font-size: 1.4rem;
+            font-weight: 800;
+            margin-bottom: 6px;
+        }
+
+        .modal-word {
+            font-size: 1.3rem;
+            font-weight: 800;
+            color: var(--primary);
+            background: var(--primary-light);
+            display: inline-block;
+            padding: 6px 20px;
+            border-radius: 12px;
+            margin: 12px 0;
+        }
+
+        .modal-reward {
+            font-size: 0.95rem;
+            color: var(--text-muted);
+            margin-bottom: 20px;
+        }
+
+        .primary-btn {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 14px;
+            background: var(--primary);
+            color: white;
+            font-size: 1.05rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .primary-btn:hover {
+            background: var(--primary-hover);
+        }
+
+        /* Progress Bar */
+        .progress-track {
+            width: 100%;
+            height: 4px;
+            background: var(--bg-color);
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: var(--primary);
+            width: 2%;
+            transition: width 0.4s ease;
+        }
+
+        /* Toast */
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%) translateY(20px);
+            background: var(--text-main);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 50px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            opacity: 0;
+            pointer-events: none;
+            transition: all 0.3s;
+            z-index: 200;
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+    </style>
+    <link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#2563eb">
+<link rel="apple-touch-icon" href="icon-192.png">
+</head>
+<body>
+
+<div class="app-container">
+    <div class="progress-track">
+        <div class="progress-fill" id="progressBar"></div>
+    </div>
+
+    <header>
+        <div class="badge level-badge" id="levelDisplay">المرحلة 1 / 50</div>
+        <div class="badge coins-badge">🪙 <span id="coinsDisplay">100</span></div>
+        <button class="icon-btn" id="soundToggle" title="تشغيل/كتم الصوت">🔊</button>
+    </header>
+
+    <main>
+        <div>
+            <div class="question-card">
+                <span class="category-tag" id="categoryDisplay">معلومات عامة</span>
+                <p class="question-text" id="questionDisplay">جاري التحميل...</p>
+            </div>
+
+            <div class="answer-container" id="answerSlots"></div>
+
+            <div class="tools-bar">
+                <button class="tool-btn" id="hintBtn">
+                    💡 كشف حرف <span class="tool-cost">20</span>
+                </button>
+                <button class="tool-btn" id="shuffleBtn">
+                    🔄 خلط
+                </button>
+                <button class="tool-btn" id="clearBtn">
+                    ✕ مسح
+                </button>
+            </div>
+        </div>
+
+        <div class="letters-grid" id="lettersGrid"></div>
+    </main>
+</div>
+
+<!-- Modal Win -->
+<div class="modal-overlay" id="winModal">
+    <div class="modal-box">
+        <div class="modal-icon">🎉</div>
+        <div class="modal-title" id="modalTitle">أحسنت!</div>
+        <div class="modal-word" id="modalWord"></div>
+        <div class="modal-reward" id="modalReward">+15 عملة ذهبية</div>
+        <button class="primary-btn" id="nextLevelBtn">المرحلة التالية</button>
+    </div>
+</div>
+
+<!-- Toast Notification -->
+<div class="toast" id="toast">رسالة</div>
+
+<script>
+    // --- قاعدة بيانات 50 مرحلة متنوعة ---
+    const levelsData = [
+        { category: "عواصم", question: "ما هي عاصمة سوريا؟", answer: "دمشق" },
+        { category: "حيوانات", question: "حيوان يُلقب بسفينة الصحراء", answer: "جمل" },
+        { category: "علوم", question: "الكوكب المعروف بالكوكب الأحمر", answer: "المريخ" },
+        { category: "معلومات عامة", question: "أطول نهر في العالم", answer: "النيل" },
+        { category: "تقنية", question: "لغة تستخدم لبناء هيكل صفحات الويب", answer: "اتش تي" }, // تعديل ليكون سهلاً بالعربي
+        { category: "دول", question: "دولة عربية تقع في شمال إفريقيا وتشتهر بالأهرامات", answer: "مصر" },
+        { category: "علوم", question: "الغاز الذي يتنفسه الإنسان للبقاء على قيد الحياة", answer: "اكسجين" },
+        { category: "معلومات عامة", question: "عدد أيام السنة الكبيسة يساوي 366، فما اسم الشهر الذي يتغير؟", answer: "فبراير" },
+        { category: "ألغاز", question: "شيء يكتب ولا يقرأ", answer: "القلم" },
+        { category: "عواصم", question: "ما هي عاصمة الأردن؟", answer: "عمان" },
+        { category: "حيوانات", question: "أسرع حيوان بري في العالم", answer: "الفهد" },
+        { category: "معلومات عامة", question: "أكبر محيط في العالم", answer: "الهادي" },
+        { category: "رياضة", question: "رياضة تُعرف بلعبة الملوك وتُعتمد على الذكاء والقطع", answer: "شطرنج" },
+        { category: "ألغاز", question: "كلما أخذت منه كبر", answer: "الحفرة" },
+        { category: "علوم", question: "العنصر الكيميائي الذي رمزه Fe", answer: "حديد" },
+        { category: "عواصم", question: "ما هي عاصمة اليابان؟", answer: "طوكيو" },
+        { category: "تاريخ", question: "المدينة التي بناها جوهر الصقلي وعُرفت بالقاهرة", answer: "القاهرة" },
+        { category: "فلك", question: "النجم الذي يمد الأرض بالضوء والحرارة", answer: "الشمس" },
+        { category: "معلومات عامة", question: "اللغة الرسمية في البرازيل", answer: "برتغالية" },
+        { category: "حيوانات", question: "طائر لا يطير ويُعرف بارتداء ما يشبه البدلة الرسمية", answer: "بطريق" },
+        { category: "تقنية", question: "محرك البحث الأشهر في العالم", answer: "جوجل" },
+        { category: "جغرافيا", question: "أعلى قمة جبلية في العالم", answer: "ايفرست" },
+        { category: "ألغاز", question: "ما هو الشيء الذي يمشي ويقف وليس له أرجل؟", answer: "الساعة" },
+        { category: "عواصم", question: "ما هي عاصمة فرنسا؟", answer: "باريس" },
+        { category: "علوم", question: "العضو المسؤول عن ضخ الدم في جسم الإنسان", answer: "القلب" },
+        { category: "معلومات عامة", question: "عملة بريطانيا الرسمية", answer: "استرليني" },
+        { category: "دول", question: "بلد الأرز", answer: "لبنان" },
+        { category: "حيوانات", question: "حيوان بحري ضخم يُعد الأكبر على وجه الأرض", answer: "الحوت" },
+        { category: "فواكه", question: "فاكهة تُعرف بملك الفواكه وتُزرع بكثرة في جنوب شرق آسيا", answer: "مانجو" },
+        { category: "عواصم", question: "ما هي عاصمة السعودية؟", answer: "الرياض" },
+        { category: "علوم", question: "جهاز يُستخدم لقياس درجة الحرارة", answer: "ميزان" },
+        { category: "ألغاز", question: "له أسنان ولا يعض", answer: "المشط" },
+        { category: "تاريخ", question: "حضارة قديمة اشتهرت بالزقورات والكتابة المسمارية في العراق", answer: "بابل" },
+        { category: "تقنية", question: "مكون إلكتروني يُعرف بـ «عقل الحاسوب»", answer: "معالج" },
+        { category: "معلومات عامة", question: "أصغر قارة في العالم من حيث المساحة", answer: "استراليا" },
+        { category: "عواصم", question: "ما هي عاصمة إيطاليا؟", answer: "روما" },
+        { category: "حيوانات", question: "حيوان يستطيع تغيير لونه للتخفي", answer: "حرباء" },
+        { category: "جغرافيا", question: "مضيق يفصل بين قارتي أوروبا وإفريقيا", answer: "جبل طارق" },
+        { category: "علوم", question: "الفيتامين الذي نحصل عليه من أشعة الشمس", answer: "دال" },
+        { category: "ألغاز", question: "يسمع بلا أذن ويتكلم بلا لسان", answer: "الهاتف" },
+        { category: "عواصم", question: "ما هي عاصمة العراق؟", answer: "بغداد" },
+        { category: "معلومات عامة", question: "اللون الناتج عن خلط الأحمر مع الأصفر", answer: "برتقالي" },
+        { category: "رياضة", question: "عدد لاعبي فريق كرة القدم في الملعب", answer: "احد عشر" },
+        { category: "دول", question: "دولة أوروبية تشتهر بالبيتزا والباستا", answer: "ايطاليا" },
+        { category: "علوم", question: "الحالة التي يتحول فيها الماء من سائل إلى غاز", answer: "تبخر" },
+        { category: "حيوانات", question: "حشرة تنتج العسل", answer: "النحلة" },
+        { category: "ألغاز", question: "يدور حول الغرفة دون أن يتحرك من مكانه", answer: "الجدار" },
+        { category: "عواصم", question: "ما هي عاصمة ألمانيا؟", answer: "برلين" },
+        { category: "تقنية", question: "نظام تشغيل مفتوح المصدر للهواتف الذكية من جوجل", answer: "اندرويد" },
+        { category: "معلومات عامة", question: "منصة شهيرة لمشاركة الفيديوهات", answer: "يوتيوب" }
+    ];
+
+    // تصحيح السؤال رقم 5 ليكون مفردة عربية واضحة ومألوفة
+    levelsData[4] = { category: "تقنية", question: "مجموعات أوامر تُكتب لتشغيل البرامج والألعاب", answer: "برمجة" };
+    // توحيد المسافات في الأجوبة لتناسب المربعات بشكل مريح
+    levelsData[37] = { category: "جغرافيا", question: "مضيق يفصل بين أوروبا وإفريقيا", answer: "جبلطارق" };
+    levelsData[42] = { category: "رياضة", question: "اسم البطولة العالمية الأهم في كرة القدم", answer: "مونديال" };
+
+    // --- الحالة (State) ---
+    let currentLevel = parseInt(localStorage.getItem('wc_level')) || 0;
+    let coins = localStorage.getItem('wc_coins') !== null ? parseInt(localStorage.getItem('wc_coins')) : 100;
+    let soundEnabled = true;
+
+    let currentAnswerChars = [];
+    let slotValues = []; // يخزن { char, keyIndex, hinted }
+    let availableKeys = []; // يخزن { char, used }
+
+    const arabicAlphabet = "ابتثجحخدذرزسشصضطظعغفقكلمنهوي";
+
+    // --- عناصر الصفحة ---
+    const levelDisplay = document.getElementById('levelDisplay');
+    const coinsDisplay = document.getElementById('coinsDisplay');
+    const progressBar = document.getElementById('progressBar');
+    const categoryDisplay = document.getElementById('categoryDisplay');
+    const questionDisplay = document.getElementById('questionDisplay');
+    const answerSlots = document.getElementById('answerSlots');
+    const lettersGrid = document.getElementById('lettersGrid');
+    const winModal = document.getElementById('winModal');
+    const modalWord = document.getElementById('modalWord');
+    const modalTitle = document.getElementById('modalTitle');
+    const modalReward = document.getElementById('modalReward');
+    const toast = document.getElementById('toast');
+
+    // --- نظام صوتي خفيف (Web Audio API) ---
+    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    function playTone(freq, type = 'sine', duration = 0.08) {
+        if (!soundEnabled) return;
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration);
+    }
+
+    function showToast(msg) {
+        toast.textContent = msg;
+        toast.classList.add('show');
+        setTimeout(() => toast.classList.remove('show'), 2000);
+    }
+
+    function saveProgress() {
+        localStorage.setItem('wc_level', currentLevel);
+        localStorage.setItem('wc_coins', coins);
+    }
+
+    function shuffleArray(arr) {
+        for (let i = arr.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [arr[i], arr[j]] = [arr[j], arr[i]];
+        }
+        return arr;
+    }
+
+    // --- تحميل المرحلة ---
+    function loadLevel() {
+        if (currentLevel >= levelsData.length) {
+            currentLevel = 0; // إعادة من البداية بعد ختم المراحل
+            showToast("مبروك ختمت كل المراحل! تمت الإعادة من البداية.");
+        }
+
+        const data = levelsData[currentLevel];
+        const cleanAnswer = data.answer.replace(/\s+/g, '');
+        currentAnswerChars = cleanAnswer.split('');
+        slotValues = currentAnswerChars.map(() => null);
+
+        // تجهيز الأحرف: أحرف الإجابة + أحرف عشوائية ليصبح المجموع 12 حرفاً (أو أكثر إن كانت الكلمة طويلة)
+        const totalKeys = Math.max(12, Math.ceil(currentAnswerChars.length / 6) * 6);
+        let pool = [...currentAnswerChars];
+        while (pool.length < totalKeys) {
+            const randomChar = arabicAlphabet[Math.floor(Math.random() * arabicAlphabet.length)];
+            pool.push(randomChar);
+        }
+        pool = shuffleArray(pool);
+        availableKeys = pool.map(char => ({ char, used: false }));
+
+        // تحديث الواجهة
+        levelDisplay.textContent = `المرحلة ${currentLevel + 1} / ${levelsData.length}`;
+        coinsDisplay.textContent = coins;
+        progressBar.style.width = `${((currentLevel + 1) / levelsData.length) * 100}%`;
+        categoryDisplay.textContent = data.category;
+        questionDisplay.textContent = data.question;
+
+        renderSlots();
+        renderKeys();
+        saveProgress();
+    }
+
+    function renderSlots() {
+        answerSlots.innerHTML = '';
+        slotValues.forEach((val, idx) => {
+            const slot = document.createElement('div');
+            slot.className = 'letter-slot';
+            if (val) {
+                slot.textContent = val.char;
+                slot.classList.add(val.hinted ? 'hinted' : 'filled');
+                if (!val.hinted) {
+                    slot.onclick = () => removeLetterFromSlot(idx);
+                }
+            }
+            answerSlots.appendChild(slot);
+        });
+    }
+
+    function renderKeys() {
+        lettersGrid.innerHTML = '';
+        availableKeys.forEach((key, idx) => {
+            const btn = document.createElement('button');
+            btn.className = 'key-btn';
+            btn.textContent = key.char;
+            if (key.used) btn.classList.add('used');
+            btn.onclick = () => selectKey(idx);
+            lettersGrid.appendChild(btn);
+        });
+    }
+
+    function selectKey(keyIdx) {
+        const emptySlotIdx = slotValues.findIndex(s => s === null);
+        if (emptySlotIdx === -1) return;
+
+        playTone(520, 'sine', 0.06);
+        availableKeys[keyIdx].used = true;
+        slotValues[emptySlotIdx] = {
+            char: availableKeys[keyIdx].char,
+            keyIndex: keyIdx,
+            hinted: false
+        };
+
+        renderSlots();
+        renderKeys();
+        checkAnswer();
+    }
+
+    function removeLetterFromSlot(slotIdx) {
+        const val = slotValues[slotIdx];
+        if (!val || val.hinted) return;
+
+        playTone(320, 'sine', 0.06);
+        availableKeys[val.keyIndex].used = false;
+        slotValues[slotIdx] = null;
+
+        renderSlots();
+        renderKeys();
+    }
+
+    function checkAnswer() {
+        if (slotValues.some(s => s === null)) return;
+
+        const userWord = slotValues.map(s => s.char).join('');
+        const targetWord = currentAnswerChars.join('');
+
+        if (userWord === targetWord) {
+            playTone(660, 'triangle', 0.12);
+            setTimeout(() => playTone(880, 'triangle', 0.2), 100);
+
+            coins += 15;
+            saveProgress();
+            coinsDisplay.textContent = coins;
+
+            if (currentLevel === levelsData.length - 1) {
+                modalTitle.textContent = "أنت عبقري! ختمت اللعبة 🏆";
+                document.getElementById('nextLevelBtn').textContent = "العب مجدداً";
+            } else {
+                modalTitle.textContent = "إجابة صحيحة! أحسنت";
+                document.getElementById('nextLevelBtn').textContent = "المرحلة التالية";
+            }
+
+            modalWord.textContent = levelsData[currentLevel].answer;
+            modalReward.textContent = "+15 عملة ذهبية";
+            winModal.classList.add('active');
+        } else {
+            playTone(180, 'sawtooth', 0.15);
+            answerSlots.classList.add('shake');
+            setTimeout(() => answerSlots.classList.remove('shake'), 400);
+        }
+    }
+
+    // --- الأدوات ---
+    document.getElementById('hintBtn').onclick = () => {
+        if (coins < 20) {
+            showToast("لا تملك عملات كافية (تحتاج 20 عملة)");
+            return;
+        }
+
+        // البحث عن أول خانة فارغة أو غير صحيحة
+        const targetIdx = slotValues.findIndex((s, i) => !s || s.char !== currentAnswerChars[i]);
+        if (targetIdx === -1) return;
+
+        const correctChar = currentAnswerChars[targetIdx];
+
+        // إذا كان في الخانة حرف خاطئ، أعده للوحة
+        if (slotValues[targetIdx] && !slotValues[targetIdx].hinted) {
+            availableKeys[slotValues[targetIdx].keyIndex].used = false;
+        }
+
+        // إيجاد الحرف الصحيح في لوحة المفاتيح
+        let keyIdx = availableKeys.findIndex(k => !k.used && k.char === correctChar);
+        if (keyIdx === -1) {
+            // إذا كان مستخدماً في مكان آخر خاطئ، اسحبه
+            const wrongSlotIdx = slotValues.findIndex((s, i) => s && !s.hinted && s.char === correctChar && i !== targetIdx);
+            if (wrongSlotIdx !== -1) {
+                keyIdx = slotValues[wrongSlotIdx].keyIndex;
+                slotValues[wrongSlotIdx] = null;
+            }
+        }
+
+        if (keyIdx !== -1) {
+            availableKeys[keyIdx].used = true;
+            slotValues[targetIdx] = { char: correctChar, keyIndex: keyIdx, hinted: true };
+            coins -= 20;
+            coinsDisplay.textContent = coins;
+            playTone(750, 'sine', 0.1);
+            saveProgress();
+            renderSlots();
+            renderKeys();
+            checkAnswer();
+        }
+    };
+
+    document.getElementById('clearBtn').onclick = () => {
+        slotValues.forEach((val, idx) => {
+            if (val && !val.hinted) {
+                availableKeys[val.keyIndex].used = false;
+                slotValues[idx] = null;
+            }
+        });
+        playTone(300, 'sine', 0.05);
+        renderSlots();
+        renderKeys();
+    };
+
+    document.getElementById('shuffleBtn').onclick = () => {
+        // خلط المفاتيح غير المستخدمة فقط مع تحديث المؤشرات
+        const unusedChars = availableKeys.filter(k => !k.used).map(k => k.char);
+        shuffleArray(unusedChars);
+        let uIdx = 0;
+        availableKeys.forEach(k => {
+            if (!k.used) k.char = unusedChars[uIdx++];
+        });
+        playTone(420, 'sine', 0.05);
+        renderKeys();
+    };
+
+    document.getElementById('soundToggle').onclick = (e) => {
+        soundEnabled = !soundEnabled;
+        e.target.textContent = soundEnabled ? '🔊' : '🔇';
+    };
+
+    document.getElementById('nextLevelBtn').onclick = () => {
+        winModal.classList.remove('active');
+        currentLevel++;
+        loadLevel();
+    };
+
+    // تشغيل اللعبة
+    loadLevel();
+</script>
+<script>
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js')
+        .then(() => console.log('تم تفعيل PWA بنجاح'))
+        .catch((err) => console.log('خطأ في التفعيل:', err));
+    });
+  }
+</script>
+
+</body>
+</html>
